@@ -101,6 +101,30 @@ test.describe('полный сценарий переписки', () => {
       .evaluate((element) => getComputedStyle(element).maxWidth);
     expect(threadMaxWidth).toBe('none');
 
+    // Своё сообщение — инверсия нейтральной базы, а не цветной акцент, в обеих темах.
+    const ownBubbleBackground = async (): Promise<{ actual: string; expected: string }> =>
+      page.evaluate(() => {
+        const bubble = document.querySelector('.message-bubble-own') as HTMLElement | null;
+        const probe = document.createElement('div');
+        probe.style.backgroundColor = 'var(--ink)';
+        document.body.appendChild(probe);
+        const expected = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        return { actual: bubble ? getComputedStyle(bubble).backgroundColor : 'missing', expected };
+      });
+    const expectNeutralOwnBubble = async (): Promise<void> => {
+      const colors = await ownBubbleBackground();
+      expect(colors.actual).toBe(colors.expected);
+    };
+
+    await expectNeutralOwnBubble();
+    const themeToggle = page.getByRole('button', { name: 'Переключить тему' });
+    await themeToggle.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expectNeutralOwnBubble();
+    await themeToggle.click();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
     await bobContext.close();
     await expect(page.locator('.presence-badge')).toContainText('был(а) в сети');
 

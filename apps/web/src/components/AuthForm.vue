@@ -131,7 +131,7 @@ function submit(): void {
 }
 
 .password-toggle:hover {
-  background: var(--accent-soft);
+  background: var(--code-bg);
   color: var(--ink);
 }
 

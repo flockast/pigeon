@@ -68,7 +68,7 @@ const { results, pending, error } = useUserSearch(query, (prefix, signal) =>
 }
 
 .contact-item:hover {
-  background: var(--accent-soft);
+  background: var(--code-bg);
 }
 
 .contact-avatar {
@@ -77,8 +77,8 @@ const { results, pending, error } = useUserSearch(query, (prefix, signal) =>
   height: 28px;
   place-items: center;
   border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
+  background: var(--code-bg);
+  color: var(--muted);
   font-size: 12px;
 }
 

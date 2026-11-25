@@ -52,7 +52,7 @@ async function onSubmit(credentials: Credentials): Promise<void> {
   width: min(100%, 420px);
   padding: var(--space-6);
   border: 1px solid var(--line);
-  border-top: 3px solid var(--accent);
+  border-top: 2px solid var(--line);
   background: var(--surface);
 }
 
@@ -65,7 +65,7 @@ async function onSubmit(credentials: Credentials): Promise<void> {
 }
 
 .auth-brand-mark {
-  color: var(--accent);
+  color: var(--ink);
   font-size: 22px;
 }
 

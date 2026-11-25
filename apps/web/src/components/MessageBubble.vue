@@ -43,8 +43,8 @@ const status = computed(() => {
 }
 
 .message-bubble-own {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: var(--ink);
+  background: var(--ink);
   color: var(--surface);
 }
 

@@ -52,7 +52,7 @@ const sorted = computed(() =>
   grid-template-columns: 1fr auto;
   gap: 2px var(--space-2);
   width: 100%;
-  padding: var(--space-3) var(--space-4);
+  padding: 10px var(--space-4);
   border: 0;
   border-bottom: 1px solid var(--line);
   background: transparent;
@@ -60,7 +60,7 @@ const sorted = computed(() =>
 }
 
 .chat-list-item:hover {
-  background: var(--accent-soft);
+  background: var(--code-bg);
 }
 
 .chat-list-item-active {

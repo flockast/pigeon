@@ -45,6 +45,6 @@ const { isDark, toggle } = useTheme();
 }
 
 .theme-toggle:hover {
-  background: var(--accent-soft);
+  background: var(--code-bg);
 }
 </style>
