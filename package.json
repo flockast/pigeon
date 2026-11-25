@@ -1,0 +1,44 @@
+{
+  "name": "pigeon",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Pigeon — минималистичный мессенджер с личными чатами",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build:shared": "npm run build -w @pigeon/shared",
+    "dev": "npm run build:shared && npm-run-all --parallel dev:api dev:web",
+    "dev:api": "npm run dev -w @pigeon/api",
+    "dev:web": "npm run dev -w @pigeon/web",
+    "build": "npm run build:shared && npm run build -w @pigeon/api && npm run build -w @pigeon/web",
+    "typecheck": "npm run typecheck -w @pigeon/shared && npm run typecheck -w @pigeon/api && npm run typecheck -w @pigeon/web",
+    "lint": "eslint .",
+    "test": "npm run test -w @pigeon/api && npm run test -w @pigeon/web",
+    "test:e2e": "npm run test:e2e -w @pigeon/web",
+    "db:generate": "npm run db:generate -w @pigeon/api",
+    "db:migrate": "npm run db:migrate -w @pigeon/api",
+    "db:seed": "npm run db:seed -w @pigeon/api",
+    "docker:up": "docker compose up -d db",
+    "docker:down": "docker compose down"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-vue": "^10.6.0",
+    "npm-run-all": "^4.1.5",
+    "vue-eslint-parser": "^10.1.4",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.74.0"
+  },
+  "allowScripts": {
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true,
+    "@parcel/watcher@2.6.0": true
+  }
+}
