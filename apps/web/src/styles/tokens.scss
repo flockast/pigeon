@@ -7,6 +7,9 @@
   --muted: #5c7373;
   --danger: #b4473c;
   --line: rgba(16, 42, 51, 0.14);
+  --code-bg: rgba(16, 42, 51, 0.08);
+  --code-ink: var(--ink);
+  --overlay: rgba(16, 42, 51, 0.38);
   --radius: 10px;
   --space-1: 4px;
   --space-2: 8px;
@@ -16,6 +19,21 @@
   --space-6: 32px;
   --font-ui: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #e6f0ec;
+  --canvas: #0f1f26;
+  --surface: #162c34;
+  --accent: #5bc2ac;
+  --accent-soft: #21433f;
+  --muted: #93aaa8;
+  --danger: #f08a7e;
+  --line: rgba(230, 240, 236, 0.16);
+  --code-bg: rgba(230, 240, 236, 0.1);
+  --code-ink: #d8efe8;
+  --overlay: rgba(4, 12, 16, 0.68);
 }
 
 $font-ui: var(--font-ui);

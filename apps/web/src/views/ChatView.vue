@@ -3,13 +3,18 @@ import { computed, onBeforeUnmount, onMounted, shallowRef, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import ChatList from '../components/ChatList.vue';
 import ChatWindow from '../components/ChatWindow.vue';
+import ConfirmDialog from '../components/ConfirmDialog.vue';
+import ContactsList from '../components/ContactsList.vue';
 import MessageComposer from '../components/MessageComposer.vue';
+import MessengerIcon from '../components/MessengerIcon.vue';
 import PresenceBadge from '../components/PresenceBadge.vue';
-import UserSearch from '../components/UserSearch.vue';
+import SidebarTabs from '../components/SidebarTabs.vue';
+import ThemeToggle from '../components/ThemeToggle.vue';
 import { useSocket } from '../socket/useSocket';
 import { useAuthStore } from '../stores/auth';
 import { useChatsStore } from '../stores/chats';
 import { useMessagesStore } from '../stores/messages';
+import { filterChats, type SidebarTab } from '../utils/sidebar';
 
 const route = useRoute();
 const router = useRouter();
@@ -20,7 +25,12 @@ const socket = useSocket();
 
 const draft = shallowRef('');
 const error = shallowRef('');
+const activeTab = shallowRef<SidebarTab>('chats');
+const chatsQuery = shallowRef('');
+const contactsQuery = shallowRef('');
+const logoutDialogOpen = shallowRef(false);
 const activeMessages = computed(() => messages.listFor(chats.activeChatId));
+const visibleChats = computed(() => filterChats(chats.items, chatsQuery.value));
 
 async function syncFromRoute(): Promise<void> {
   const chatId = typeof route.params.chatId === 'string' ? route.params.chatId : null;
@@ -65,6 +75,8 @@ async function openUser(username: string): Promise<void> {
   error.value = '';
   try {
     const chatId = await chats.openWithUser(username);
+    chatsQuery.value = '';
+    activeTab.value = 'chats';
     await router.push(`/chat/${chatId}`);
   } catch (cause) {
     error.value = cause instanceof Error ? cause.message : 'Не удалось открыть чат';
@@ -97,6 +109,7 @@ function back(): void {
 }
 
 async function logout(): Promise<void> {
+  logoutDialogOpen.value = false;
   socket.disconnect();
   await auth.logout();
   await router.replace('/login');
@@ -107,26 +120,58 @@ async function logout(): Promise<void> {
   <main class="chat-page" :class="{ 'chat-page-chat-open': Boolean(chats.activeChatId) }">
     <aside class="chat-page-sidebar">
       <header class="sidebar-header">
-        <div class="sidebar-title">
-          <div class="sidebar-brand">Pigeon</div>
-          <span class="sidebar-connection mono">
-            {{ socket.connected ? 'на связи' : 'соединение…' }}
-          </span>
+        <div class="sidebar-identity">
+          <MessengerIcon />
+          <span class="sidebar-username mono">@{{ auth.user?.username }}</span>
         </div>
-        <button class="button button-quiet sidebar-logout" type="button" @click="logout">
-          Выйти
-        </button>
+        <div class="sidebar-actions">
+          <ThemeToggle />
+          <button
+            class="button button-quiet sidebar-logout"
+            type="button"
+            @click="logoutDialogOpen = true"
+          >
+            Выйти
+          </button>
+        </div>
       </header>
 
-      <UserSearch @select="openUser" />
+      <SidebarTabs v-model="activeTab" />
 
       <p v-if="error" class="chat-page-error" role="alert">{{ error }}</p>
 
-      <ChatList
-        :chats="chats.items"
-        :active-chat-id="chats.activeChatId"
-        @select="openChat"
-      />
+      <template v-if="activeTab === 'chats'">
+        <label class="field sidebar-filter">
+          <span class="field-label">Поиск по чатам</span>
+          <input
+            v-model="chatsQuery"
+            class="field-input"
+            type="search"
+            placeholder="Имя или сообщение"
+            aria-label="Поиск чатов"
+          />
+        </label>
+        <ChatList
+          :chats="visibleChats"
+          :active-chat-id="chats.activeChatId"
+          @select="openChat"
+        />
+        <p v-if="visibleChats.length === 0" class="sidebar-empty">Начатых переписок нет</p>
+      </template>
+
+      <template v-else>
+        <label class="field sidebar-filter">
+          <span class="field-label">Поиск по контактам</span>
+          <input
+            v-model="contactsQuery"
+            class="field-input"
+            type="search"
+            placeholder="Имя пользователя"
+            aria-label="Поиск контактов"
+          />
+        </label>
+        <ContactsList :query="contactsQuery" @select="openUser" />
+      </template>
     </aside>
 
     <section class="chat-page-main">
@@ -149,9 +194,19 @@ async function logout(): Promise<void> {
       </template>
 
       <div v-else class="chat-page-empty">
-        <p>Выберите чат или найдите собеседника по имени.</p>
+        <p>Выберите чат или откройте собеседника во вкладке «Контакты».</p>
       </div>
     </section>
+
+    <ConfirmDialog
+      :open="logoutDialogOpen"
+      title="Выйти из Pigeon?"
+      message="Вы уверены, что хотите выйти?"
+      confirm-label="Выйти"
+      cancel-label="Отмена"
+      @confirm="logout"
+      @cancel="logoutDialogOpen = false"
+    />
   </main>
 </template>
 
@@ -175,37 +230,60 @@ async function logout(): Promise<void> {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-2);
   min-height: 64px;
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-3) 0 var(--space-4);
   border-bottom: 1px solid var(--line);
 }
 
-.sidebar-title {
+.sidebar-identity {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
-.sidebar-brand {
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+.sidebar-username {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.sidebar-connection {
-  color: var(--muted);
+.sidebar-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .sidebar-logout {
   min-height: 36px;
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-2);
   font-size: 13px;
+}
+
+.sidebar-filter {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--line);
+}
+
+.sidebar-filter .field-input {
+  min-height: 38px;
 }
 
 .chat-page-error {
   margin: var(--space-3) var(--space-4) 0;
   color: var(--danger);
   font-size: 13px;
+}
+
+.sidebar-empty {
+  margin: 0;
+  padding: var(--space-5) var(--space-4);
+  color: var(--muted);
+  text-align: center;
 }
 
 .chat-page-main {
@@ -258,6 +336,10 @@ async function logout(): Promise<void> {
 
   .chat-page:not(.chat-page-chat-open) .chat-page-main {
     display: none;
+  }
+
+  .chat-header {
+    padding: 0 var(--space-4);
   }
 
   .chat-header-back {

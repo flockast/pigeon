@@ -25,7 +25,7 @@ const status = computed(() => {
 
 <template>
   <article class="message-bubble" :class="{ 'message-bubble-own': own }">
-    <MarkdownMessage :body="message.body" />
+    <MarkdownMessage :body="message.body" :own="own" />
     <footer class="message-bubble-meta mono">
       <span>{{ time }}</span>
       <span v-if="own">{{ status }}</span>

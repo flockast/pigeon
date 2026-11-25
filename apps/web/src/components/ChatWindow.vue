@@ -63,26 +63,13 @@ watch(
 .chat-window {
   flex: 1;
   overflow-y: auto;
-  padding: var(--space-5);
+  padding: var(--space-4) var(--space-5);
 }
 
 .chat-window-thread {
-  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  max-width: 860px;
-  margin: 0 auto;
-}
-
-.chat-window-thread::before {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: -18px;
-  width: 1px;
-  background: var(--line);
-  content: '';
 }
 
 .chat-window-group {

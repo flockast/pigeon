@@ -5,6 +5,21 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#102A33" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Тема применяется до загрузки стилей, чтобы не было вспышки светлой темы.
+      (function () {
+        try {
+          var saved = localStorage.getItem('pigeon-theme');
+          var dark =
+            saved === 'dark' ||
+            (saved !== 'light' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        } catch (error) {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
     <title>Pigeon — личные сообщения</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

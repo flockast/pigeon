@@ -19,7 +19,7 @@ function onKeydown(event: KeyboardEvent): void {
       v-model="model"
       class="composer-input"
       rows="1"
-      placeholder="Напишите сообщение. Поддерживается markdown."
+      placeholder="Введите сообщение"
       aria-label="Сообщение"
       @keydown="onKeydown"
     />

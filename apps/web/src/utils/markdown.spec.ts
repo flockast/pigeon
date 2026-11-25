@@ -35,4 +35,14 @@ describe('renderMarkdown', () => {
     expect(html).toContain('target="_blank"');
     expect(html).toContain('rel="noopener noreferrer"');
   });
+
+  it('рендерит списки, цитаты, заголовки и блок кода', () => {
+    const html = renderMarkdown('# Заголовок\n\n- первый\n- второй\n\n> цитата\n\n```ts\nconst a = 1;\n```');
+
+    expect(html).toContain('<h1>Заголовок</h1>');
+    expect(html).toContain('<ul>');
+    expect(html).toContain('<li>первый</li>');
+    expect(html).toContain('<blockquote>');
+    expect(html).toContain('<pre><code');
+  });
 });
