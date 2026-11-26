@@ -87,9 +87,9 @@ function onKeydown(event: KeyboardEvent): void {
   width: 100%;
   min-height: 52px;
   max-height: 160px;
-  padding: 13px 56px 13px var(--space-3);
+  padding: 13px 56px 13px 18px;
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 26px;
   background: var(--canvas);
   overflow-y: hidden;
   resize: none;
@@ -102,7 +102,7 @@ function onKeydown(event: KeyboardEvent): void {
 
 .composer-send {
   position: absolute;
-  right: 6px;
+  right: 10px;
   bottom: 6px;
   width: 40px;
   min-width: 40px;

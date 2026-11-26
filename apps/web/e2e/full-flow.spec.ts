@@ -11,7 +11,19 @@ async function gotoApp(page: Page, path: string): Promise<void> {
   await page.goto(path, { waitUntil: 'domcontentloaded' });
 }
 
+async function expectAccent(page: Page, expected: string): Promise<void> {
+  const accent = await page.evaluate(() =>
+    getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
+  );
+  expect(accent.toLowerCase()).toBe(expected.toLowerCase());
+}
+
 async function expectSendButtonInsideField(page: Page): Promise<void> {
+  const inputRadius = await page
+    .locator('.composer-input')
+    .evaluate((element) => getComputedStyle(element).borderRadius);
+  expect(inputRadius).toBe('26px');
+
   const button = page.getByRole('button', { name: 'Отправить' });
   const inputBox = await page.locator('.composer-input').boundingBox();
   const buttonBox = await button.boundingBox();
@@ -157,6 +169,7 @@ test.describe('полный сценарий переписки', () => {
     await expect(page).toHaveURL(/\/chat\//);
     await expect(page.locator('.chat-header-person strong')).toHaveText(bob);
     await expect(page.getByRole('tab', { name: 'Чаты' })).toHaveAttribute('aria-selected', 'true');
+    await expectAccent(page, '#167A57');
     await expectSendButtonInsideField(page);
     await expectComposerAutoGrow(page);
 
@@ -222,9 +235,11 @@ test.describe('полный сценарий переписки', () => {
     await themeToggle.click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expectNeutralOwnBubble();
+    await expectAccent(page, '#6FD39E');
     await expectSendButtonInsideField(page);
     await themeToggle.click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expectAccent(page, '#167A57');
 
     await bobContext.close();
     await expect(page.locator('.presence-badge')).toContainText('был(а) в сети');

@@ -27,6 +27,11 @@ textarea {
   color: inherit;
 }
 
+input,
+textarea {
+  caret-color: var(--accent);
+}
+
 button {
   cursor: pointer;
 }
