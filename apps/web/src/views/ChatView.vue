@@ -129,9 +129,20 @@ async function logout(): Promise<void> {
           <button
             class="button button-quiet sidebar-logout"
             type="button"
+            aria-label="Выйти"
+            title="Выйти"
             @click="logoutDialogOpen = true"
           >
-            Выйти
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <path
+                d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4M10 8l4 4-4 4M14 12H3"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           </button>
         </div>
       </header>
@@ -177,8 +188,23 @@ async function logout(): Promise<void> {
     <section class="chat-page-main">
       <template v-if="chats.activeChat">
         <header class="chat-header">
-          <button class="chat-header-back" type="button" aria-label="К списку чатов" @click="back">
-            ←
+          <button
+            class="chat-header-back"
+            type="button"
+            aria-label="К списку чатов"
+            title="К списку чатов"
+            @click="back"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              <path
+                d="m15 18-6-6 6-6"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           </button>
           <div class="chat-header-person">
             <strong>{{ chats.activeChat.participant.username }}</strong>
@@ -189,7 +215,11 @@ async function logout(): Promise<void> {
           </div>
         </header>
 
-        <ChatWindow :messages="activeMessages" :current-user-id="auth.user?.id ?? ''" />
+        <ChatWindow
+          :chat-id="chats.activeChatId"
+          :messages="activeMessages"
+          :current-user-id="auth.user?.id ?? ''"
+        />
         <MessageComposer v-model="draft" @send="send" />
       </template>
 
@@ -259,9 +289,10 @@ async function logout(): Promise<void> {
 }
 
 .sidebar-logout {
-  min-height: 36px;
-  padding: 0 var(--space-2);
-  font-size: 13px;
+  width: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
 }
 
 .sidebar-filter {
@@ -305,11 +336,20 @@ async function logout(): Promise<void> {
 
 .chat-header-back {
   display: none;
-  width: 36px;
-  height: 36px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: transparent;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  color: var(--accent);
+
+  &:hover {
+    background: var(--code-bg);
+    color: var(--ink);
+  }
 }
 
 .chat-header-person {
@@ -344,6 +384,7 @@ async function logout(): Promise<void> {
 
   .chat-header-back {
     display: inline-flex;
+    flex: 0 0 auto;
   }
 }
 </style>

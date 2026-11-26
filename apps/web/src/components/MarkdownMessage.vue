@@ -4,7 +4,6 @@ import { renderMarkdown } from '../utils/markdown';
 
 const props = defineProps<{
   body: string;
-  own?: boolean;
 }>();
 
 const safeHtml = computed(() => renderMarkdown(props.body));
@@ -13,11 +12,7 @@ const safeHtml = computed(() => renderMarkdown(props.body));
 <template>
   <!-- HTML проходит markdown-it(html:false) и DOMPurify, поэтому v-html безопасен. -->
   <!-- eslint-disable vue/no-v-html -->
-  <div
-    class="markdown-message markdown-content"
-    :class="{ 'markdown-content-own': own }"
-    v-html="safeHtml"
-  />
+  <div class="markdown-message markdown-content" v-html="safeHtml" />
   <!-- eslint-enable vue/no-v-html -->
 </template>
 

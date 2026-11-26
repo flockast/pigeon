@@ -1,40 +1,44 @@
 :root {
-  --ink: #111317;
-  --canvas: #fafafa;
+  --ink: #121316;
+  --canvas: #f6f6f6;
   --surface: #ffffff;
-  --accent: #3659d6;
-  --accent-soft: #e9edff;
-  --muted: #646b75;
+  --ink-hover: #2b2e34;
+  --accent: #2563eb;
+  --accent-hover: #1d4fd7;
+  --accent-soft: #eef3ff;
+  --muted: #666a72;
   --danger: #c4463b;
-  --line: rgba(17, 19, 23, 0.1);
-  --code-bg: rgba(17, 19, 23, 0.06);
+  --line: rgba(18, 19, 22, 0.08);
+  --line-strong: rgba(18, 19, 22, 0.2);
+  --code-bg: rgba(18, 19, 22, 0.06);
   --code-ink: var(--ink);
-  --own-code-bg: rgba(255, 255, 255, 0.18);
   --overlay: rgba(10, 10, 11, 0.42);
-  --radius: 8px;
+  --radius: 10px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
   --space-5: 24px;
   --space-6: 32px;
-  --font-ui: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --font-ui: 'CaskaydiaCove NFM', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-mono: 'CaskaydiaCove NFM', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --ink: #edeef0;
-  --canvas: #0a0a0b;
-  --surface: #121316;
-  --accent: #8aa4ff;
-  --accent-soft: #1b2440;
-  --muted: #8a9099;
+  --ink: #ececee;
+  --canvas: #0b0b0c;
+  --surface: #121214;
+  --ink-hover: #ffffff;
+  --accent: #7fa2ff;
+  --accent-hover: #9bb7ff;
+  --accent-soft: #1a2338;
+  --muted: #8e9197;
   --danger: #ff8b82;
-  --line: rgba(237, 238, 240, 0.14);
-  --code-bg: rgba(237, 238, 240, 0.08);
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.24);
+  --code-bg: rgba(255, 255, 255, 0.08);
   --code-ink: #e4e7ec;
-  --own-code-bg: rgba(18, 19, 22, 0.16);
   --overlay: rgba(0, 0, 0, 0.72);
 }
 

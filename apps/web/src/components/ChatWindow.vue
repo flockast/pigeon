@@ -4,6 +4,7 @@ import type { UiMessage } from '../stores/messages';
 import MessageBubble from './MessageBubble.vue';
 
 const props = defineProps<{
+  chatId: string | null;
   messages: UiMessage[];
   currentUserId: string;
 }>();
@@ -24,13 +25,16 @@ const groups = computed(() => {
   return [...grouped.entries()].map(([label, messages]) => ({ label, messages }));
 });
 
+function scrollToBottom(): void {
+  const element = scrollRef.value;
+  if (element) element.scrollTop = element.scrollHeight;
+}
+
+// Открытие чата и новые сообщения прокручивают ленту; смена delivered/read — нет.
 watch(
-  () => props.messages.length,
-  async () => {
-    await nextTick();
-    const element = scrollRef.value;
-    if (element) element.scrollTop = element.scrollHeight;
-  },
+  [() => props.chatId, () => props.messages.length],
+  () => void nextTick(scrollToBottom),
+  { immediate: true },
 );
 </script>
 

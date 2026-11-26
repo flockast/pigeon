@@ -25,7 +25,7 @@ const status = computed(() => {
 
 <template>
   <article class="message-bubble" :class="{ 'message-bubble-own': own }">
-    <MarkdownMessage :body="message.body" :own="own" />
+    <MarkdownMessage :body="message.body" />
     <footer class="message-bubble-meta mono">
       <span>{{ time }}</span>
       <span v-if="own">{{ status }}</span>
@@ -38,14 +38,12 @@ const status = computed(() => {
   max-width: min(68ch, 86%);
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--line);
-  border-radius: var(--radius);
+  border-radius: 12px;
   background: var(--surface);
 }
 
 .message-bubble-own {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--surface);
+  border-color: var(--line-strong);
 }
 
 .message-bubble-meta {

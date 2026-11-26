@@ -65,7 +65,7 @@ const sorted = computed(() =>
 
 .chat-list-item-active {
   background: var(--accent-soft);
-  box-shadow: inset 3px 0 0 var(--accent);
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
 .chat-list-name {

@@ -2,6 +2,23 @@
 @use './reset.scss';
 @use './markdown.scss';
 
+// CaskaydiaCove Nerd Font Mono, SIL OFL 1.1: /fonts/LICENSE-CaskaydiaCove.txt
+@font-face {
+  font-family: 'CaskaydiaCove NFM';
+  src: url('/fonts/CaskaydiaCoveNerdFontMono-Regular.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'CaskaydiaCove NFM';
+  src: url('/fonts/CaskaydiaCoveNerdFontMono-SemiBold.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
 .button {
   display: inline-flex;
   align-items: center;
@@ -10,13 +27,12 @@
   padding: 0 var(--space-4);
   border: 1px solid transparent;
   border-radius: var(--radius);
-  background: var(--accent);
+  background: var(--ink);
   color: var(--surface);
   font-weight: 600;
-  transition: background-color 120ms ease;
 
   &:hover {
-    background: var(--ink);
+    background: var(--ink-hover);
   }
 
   &:disabled {

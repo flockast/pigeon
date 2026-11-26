@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#102A33" />
+    <meta name="theme-color" content="#f6f6f6" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <script>
       // Тема применяется до загрузки стилей, чтобы не было вспышки светлой темы.
@@ -15,18 +15,16 @@
             (saved !== 'light' &&
               window.matchMedia('(prefers-color-scheme: dark)').matches);
           document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+          var themeColor = document.querySelector('meta[name="theme-color"]');
+          if (themeColor) {
+            themeColor.setAttribute('content', dark ? '#0b0b0c' : '#f6f6f6');
+          }
         } catch (error) {
           document.documentElement.dataset.theme = 'light';
         }
       })();
     </script>
     <title>Pigeon — личные сообщения</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Manrope:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-    />
   </head>
   <body>
     <div id="app"></div>
