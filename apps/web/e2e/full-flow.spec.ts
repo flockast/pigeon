@@ -1,4 +1,4 @@
-import { expect, test, type Browser, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 
 const suffix = Date.now().toString(36).slice(-6);
 const alice = `alice_${suffix}`;
@@ -16,6 +16,19 @@ async function expectAccent(page: Page, expected: string): Promise<void> {
     getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(),
   );
   expect(accent.toLowerCase()).toBe(expected.toLowerCase());
+}
+
+async function expectTokenColor(page: Page, locator: Locator, token: string): Promise<void> {
+  const actual = await locator.evaluate((element) => getComputedStyle(element).color);
+  const expected = await page.evaluate((name) => {
+    const probe = document.createElement('div');
+    probe.style.color = `var(${name})`;
+    document.body.appendChild(probe);
+    const value = getComputedStyle(probe).color;
+    probe.remove();
+    return value;
+  }, token);
+  expect(actual).toBe(expected);
 }
 
 async function expectSendButtonInsideField(page: Page): Promise<void> {
@@ -175,7 +188,10 @@ test.describe('полный сценарий переписки', () => {
 
     await send(page, '**жирный** текст');
     await expect(page.locator('.message-bubble strong')).toHaveText('жирный');
-    await expect(page.locator('.message-bubble-meta')).toContainText('доставлено');
+    const delivered = page.getByRole('img', { name: 'Доставлено' });
+    await expect(delivered).toHaveCount(1);
+    await expect(delivered.locator('svg path')).toHaveCount(2);
+    await expectTokenColor(page, delivered, '--muted');
 
     await bobPage.getByRole('tab', { name: 'Контакты' }).click();
     await bobPage.getByRole('searchbox', { name: 'Поиск контактов' }).fill(alice);
@@ -184,7 +200,10 @@ test.describe('полный сценарий переписки', () => {
     await expect(bobPage.locator('.message-bubble strong')).toHaveText('жирный');
     await expect(bobPage.locator('.chat-list-unread')).toHaveCount(0);
 
-    await expect(page.locator('.message-bubble-meta')).toContainText('прочитано');
+    const read = page.getByRole('img', { name: 'Прочитано' });
+    await expect(read).toHaveCount(1);
+    await expect(read.locator('svg path')).toHaveCount(2);
+    await expectTokenColor(page, read, '--accent');
 
     await send(page, '<script>window.__pigeonPwned = 1</script>');
     await expect(page.locator('.message-bubble script')).toHaveCount(0);
@@ -236,10 +255,12 @@ test.describe('полный сценарий переписки', () => {
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     await expectNeutralOwnBubble();
     await expectAccent(page, '#6FD39E');
+    await expectTokenColor(page, page.getByRole('img', { name: 'Прочитано' }).first(), '--accent');
     await expectSendButtonInsideField(page);
     await themeToggle.click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await expectAccent(page, '#167A57');
+    await expectTokenColor(page, page.getByRole('img', { name: 'Прочитано' }).first(), '--accent');
 
     await bobContext.close();
     await expect(page.locator('.presence-badge')).toContainText('был(а) в сети');

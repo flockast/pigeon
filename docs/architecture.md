@@ -54,10 +54,10 @@ Vue useSocket → socket.io-client → Gateway (JWT из handshake.auth.token)
 |---|---|---|
 | `auth` | access-token в памяти, текущий пользователь, статус загрузки | refresh-cookie (браузер) |
 | `chats` | список чатов, активный чат, непрочитанные | содержимое сообщений |
-| `messages` | сообщения по `chatId`, черновик, оптимистичные ID | статусы присутствия |
+| `messages` | сообщения по `chatId`, оптимистичные ID | черновик (в `features/message/send`), статусы присутствия |
 | `presence` | `userId → { status, lastSeenAt }` | сообщения |
 
-`useSocket()` — единственное место создания сокета. Он подписывается на события и вызывает action-ы стоуров. Компоненты слушают reactive-состояние стоуров и не общаются с сокетом напрямую.
+`useSocket()` из `entities/socket` — единственное место создания сокета; транспорт не знает про стоуры. Подписки и вызовы action-ов вынесены в `processes/session` и `processes/messaging` (монтируются из `app/App.vue`), фичи и страницы используют transports через публичные API. Компоненты слушают reactive-состояние стоуров и не общаются с сокетом напрямую. Фронтенд разделён на слои FSD: `app → processes → pages → widgets → features → entities → shared`, импорты только вниз, guard в `app/lib/fsdBoundaries.spec.ts`.
 
 ## Границы безопасности
 
