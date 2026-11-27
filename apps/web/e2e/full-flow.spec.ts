@@ -129,6 +129,16 @@ test('гость попадает на страницу входа без зац
 
   await expect(page).toHaveURL(/\/login$/);
   await expect(page.getByRole('button', { name: 'Войти' })).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'Имя пользователя' })).toHaveValue('');
+  await expect(page.getByLabel('Пароль', { exact: true })).toHaveValue('');
+  await expect(page.getByRole('textbox', { name: 'Имя пользователя' })).toHaveAttribute(
+    'placeholder',
+    'например, alice',
+  );
+  await expect(page.getByLabel('Пароль', { exact: true })).toHaveAttribute(
+    'placeholder',
+    'минимум 8 символов',
+  );
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(500);
   expect(refreshCalls).toBeLessThanOrEqual(2);

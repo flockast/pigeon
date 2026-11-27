@@ -24,7 +24,7 @@
 
 - `npm run typecheck` — зелёный.
 - `npm run lint` — зелёный.
-- `npm run test` — зелёный (API 16 тестов, Web 48 тестов включая guard).
+- `npm run test` — зелёный (API 16 тестов, Web 50 тестов включая guard и тесты пустых полей/подсказок формы входа).
 - `npm run build` — зелёный (включая production-сборку Vite).
 - `npm run test:e2e` — зелёный (5 сценариев при запущенных dev-серверах и `npm run db:seed`).
 

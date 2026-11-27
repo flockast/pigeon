@@ -7,6 +7,29 @@ function mountForm(mode: 'login' | 'register' = 'login') {
 }
 
 describe('AuthForm', () => {
+  it('открывается с пустыми полями и без подстановки браузером', () => {
+    for (const mode of ['login', 'register'] as const) {
+      const wrapper = mountForm(mode);
+
+      const username = wrapper.get('input[name="username"]');
+      const password = wrapper.get('input[name="password"]');
+      expect((username.element as HTMLInputElement).value).toBe('');
+      expect((password.element as HTMLInputElement).value).toBe('');
+      expect(wrapper.get('form').attributes('autocomplete')).toBe('off');
+      expect(username.attributes('autocomplete')).toBe('off');
+      expect(password.attributes('autocomplete')).toBe('new-password');
+    }
+  });
+
+  it('показывает подсказки в полях', () => {
+    const wrapper = mountForm();
+
+    expect(wrapper.get('input[name="username"]').attributes('placeholder')).toBe('например, alice');
+    expect(wrapper.get('input[name="password"]').attributes('placeholder')).toBe(
+      'минимум 8 символов',
+    );
+  });
+
   it('переключает видимость пароля и доступность кнопки', async () => {
     const wrapper = mountForm();
 

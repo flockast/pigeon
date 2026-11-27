@@ -12,6 +12,7 @@ const emit = defineEmits<{
   submit: [credentials: Credentials];
 }>();
 
+// Поля всегда начинаются пустыми: браузер не должен подставлять сохранённые логин/пароль.
 const username = shallowRef('');
 const password = shallowRef('');
 const showPassword = shallowRef(false);
@@ -25,14 +26,15 @@ function submit(): void {
 </script>
 
 <template>
-  <form class="auth-form" @submit.prevent="submit">
+  <form class="auth-form" autocomplete="off" @submit.prevent="submit">
     <label class="field">
       <span class="field-label">Имя пользователя</span>
       <input
         v-model="username"
         class="field-input"
         name="username"
-        autocomplete="username"
+        placeholder="например, alice"
+        autocomplete="off"
         required
         minlength="3"
         maxlength="20"
@@ -48,7 +50,8 @@ function submit(): void {
           class="field-input"
           :type="showPassword ? 'text' : 'password'"
           name="password"
-          :autocomplete="mode === 'register' ? 'new-password' : 'current-password'"
+          placeholder="минимум 8 символов"
+          autocomplete="new-password"
           required
           minlength="8"
         />
