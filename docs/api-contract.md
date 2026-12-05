@@ -109,6 +109,30 @@ Base URL: `/api` (глобальный префикс Nest). Формат тел
 
 Ошибки: `404` — чат не найден; `403` — пользователь не участник чата.
 
+## Уведомления (Web Push)
+
+Все три эндпоинта требуют JWT. Если на сервере не задан полный набор VAPID-ключей, push отключён: `public-key` и `subscribe` отвечают `503` с сообщением «Web Push не настроен на сервере», остальные каналы уведомлений продолжают работать.
+
+### `GET /notifications/push/public-key`
+
+Ответ `200`:
+```json
+{ "publicKey": "base64url-ключ-VAPID" }
+```
+
+### `POST /notifications/push/subscribe`
+
+Тело — результат `PushSubscription.toJSON()` браузера:
+```json
+{ "endpoint": "https://push.example.com/...", "keys": { "p256dh": "...", "auth": "..." } }
+```
+
+Ответ `204`. Подписка сохраняется (upsert по `endpoint`) и перепривязывается к текущему пользователю: это позволяет сменить аккаунт без рассинхрона подписок. Ошибки: `400` — невалидный `endpoint` или ключи; `503` — push не настроен.
+
+### `POST /notifications/push/unsubscribe`
+
+Тело: `{ "endpoint": "https://push.example.com/..." }`. Ответ `204`. Удаляет подписку только текущего пользователя; чужие `endpoint` не затрагиваются. Работает даже при отключённом push.
+
 ## Healthcheck
 
 ### `GET /health` `@Public()`

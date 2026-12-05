@@ -8,6 +8,13 @@
       "when": 1795599298765,
       "tag": "0000_productive_reavers",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795986366540,
+      "tag": "0001_smart_nightmare",
+      "breakpoints": true
     }
   ]
 }

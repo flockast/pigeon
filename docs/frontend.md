@@ -2,7 +2,7 @@
 
 ## Стек
 
-Vue 3.5, `<script setup lang="ts">`, vue-router 4, Pinia 3, Vite 7, SCSS (sass), markdown-it 15, DOMPurify 3, socket.io-client 4, Vitest 3, Playwright.
+Vue 3.5, `<script setup lang="ts">`, vue-router 4, Pinia 3, Vite 7, SCSS (sass), markdown-it 15, DOMPurify 3, socket.io-client 4, Vitest 3, Playwright. Уведомления используют нативные Browser Notification API и PushManager + service worker без дополнительных зависимостей.
 
 ## Дизайн-план (проход 3: гибрид Vercel / ChatGPT)
 
@@ -40,18 +40,19 @@ Vue 3.5, `<script setup lang="ts">`, vue-router 4, Pinia 3, Vite 7, SCSS (sass),
 src/
 ├── app/                     # main.ts, App.vue, router, глобальные стили, env.d.ts
 │   ├── main.ts              # createApp + Pinia + router + global styles
-│   ├── App.vue              # <RouterView /> + монтирование процессов сокета
+│   ├── App.vue              # <RouterView /> + процессы сокета/уведомлений + ToastStack
 │   ├── router/index.ts      # /login, /register, /chat, /chat/:chatId
 │   ├── styles/              # tokens.scss, reset.scss, main.scss
 │   └── lib/fsdBoundaries.spec.ts # guard направления импортов
 ├── processes/               # кросс-сущностные socket-подписки
 │   ├── session/             # connect/disconnect по access-token
-│   └── messaging/           # message:new/delivered/read, presence, загрузка истории
+│   ├── messaging/           # message:new/delivered/read, presence, загрузка истории
+│   └── notifications/       # выбор канала уведомления по message:new, дедупликация
 ├── pages/                   # auth/LoginPage.vue, auth/RegisterPage.vue, chat/ChatPage.vue
 ├── widgets/                 # chat/ChatSidebar.vue, chat/ChatPanel.vue, chat/SidebarTabs.vue
 ├── features/                # auth/login|register|logout, chat/*, message/send,
-│                            # theme, userSearch
-├── entities/                # session, user, chat, message, presence, socket
+│                            # theme, userSearch, notifications
+├── entities/                # session, user, chat, message, presence, socket, notification
 │                            # (api / model / ui + публичный index.ts)
 ├── shared/                  # api/http.ts (bearer, refresh-on-401), lib/markdown,
 │                            # ui/ConfirmDialog, MessengerIcon, MarkdownMessage
@@ -59,6 +60,7 @@ public/fonts/
 ├── CaskaydiaCoveNerdFontMono-Regular.ttf
 ├── CaskaydiaCoveNerdFontMono-SemiBold.ttf
 └── LICENSE-CaskaydiaCove.txt
+public/sw.js                   # push и notificationclick, только внутренние ссылки на чат
 ```
 
 Импорты идут только вниз по слоям (`app → processes → pages → widgets → features → entities → shared`); внутри слоя — через публичный `index.ts` слайса. Алиасы `@app`, `@processes`, `@pages`, `@widgets`, `@features`, `@entities`, `@shared` прописаны и в Vite, и в `tsconfig.app.json`. `@pigeon/shared` остаётся только контрактным пакетом API/Socket.
@@ -77,6 +79,10 @@ public/fonts/
 - `MarkdownMessage` — владеет только безопасным HTML: `computed(() => DOMPurify.sanitize(md.render(props.body)))`; стили базового набора живут в `shared/lib/markdown/markdown.scss`.
 - `ConfirmDialog` — подтверждение выхода: `role="dialog"`, фокус на «Отмена», закрытие по Escape/фону, события `confirm`/`cancel`.
 - `useTheme` — единственный источник темы; inline-скрипт в `index.html` применяет её до загрузки стилей.
+- `ToastStack` — только transient-уведомления: `role="status"`, авто-закрытие через 5 с, эмиты `open`/`dismiss`; не владеет историей сообщений.
+- `NotificationToggle` — одна кнопка-колокольчик с `aria-pressed`; по клику запрашивает разрешение и подписывает Push, при отказе показывает подсказку.
+- `useNotificationSettings` — единственное состояние тумблера (`localStorage['pigeon-notifications']`), регистрация `/sw.js`, `PushManager` и вызовы REST; при недоступности Push деградирует до браузерных уведомлений.
+- `useNotifications` (process) — выбирает один канал по `message:new` и дедуплицирует по `message.id`; компоненты сокет не слушают.
 
 Связь: props вниз, типизированные `defineEmits` вверх. Сокет доступен только через `useSocket()` из `entities/socket`: транспорт не знает про стоуры, а подписки живут в `processes` и фичах.
 
@@ -86,6 +92,7 @@ public/fonts/
 - Вкладка «Чаты» показывает начатые переписки, фильтр ищет по имени собеседника и тексту последнего сообщения (`filterChats`).
 - Вкладка «Контакты» показывает всех пользователей через `GET /api/users?search=` с дебаунсом 180 мс и отменой предыдущего запроса. Выбор контакта создаёт/открывает чат и возвращает на вкладку «Чаты».
 - Тумблер темы — иконка в шапке; выбор хранится в `localStorage['pigeon-theme']` (`light`/`dark`/`system`), по умолчанию — системная тема.
+- Тумблер уведомлений — колокольчик рядом с темой: разрешение запрашивается только по клику; при выходе из аккаунта push-подписка снимается.
 - Кнопка «Выйти» открывает диалог «Вы уверены, что хотите выйти?»; выход выполняется только по подтверждению.
 
 ## Мобильный вид
@@ -116,7 +123,9 @@ export function renderMarkdown(raw: string): string {
 - `http` повторяет запрос после 401 только один раз; `/auth/refresh`, `/auth/login`, `/auth/register` и `/auth/logout` исключены из авто-ретрая, иначе неудачный refresh вызывал бы сам себя. Гость без cookie получает один ожидаемый `401` от `/auth/refresh` и попадает на `/login`.
 - `useSocket()` подключается только когда есть access-token; процесс `session` реагирует на 401 (`Unauthorized`) через `auth.restore()` и повторно подключается. На `connect` процесс `messaging` перезагружает чаты и активную историю. Состояние `connected` остаётся внутренним и больше не выводится в шапке.
 - Оптимистичная отправка: `messages` store добавляет сообщение с `id = temp:<uuid>` и помечает `pending`; ack заменяет temp-id на серверный, ошибка — помечает `failed` и оставляет текст в черновике.
-- Дедупликация по серверному `id`, если ack и `message:new` пришли почти одновременно.
+- Дедупликация по серверному `id`, если ack и `message:new` пришли почти одновременно (событие приходит в две комнаты).
+- Уведомления: видимая вкладка с закрытым чатом получает toast, скрытая — `Notification` (только при включённом тумблере), нет сокета — Web Push. Повторное `message:new` с тем же `id` уведомление не создаёт; тосты авто-закрываются через 5 с и их не более трёх.
+- Service worker `/sw.js` отдаётся с `Cache-Control: no-cache`; переход по уведомлению допускает только `/chat/<uuid>` текущего origin.
 
 ## Адаптив и доступность
 
@@ -124,3 +133,4 @@ export function renderMarkdown(raw: string): string {
 - Видимый фокус `:focus-visible` на всех интерактивных элементах; диалог подтверждения переводит фокус на «Отмена».
 - `prefers-reduced-motion: reduce` отключает анимации и переходы интерфейса.
 - Контраст основного текста не ниже 4.5:1; интерактивные зоны не менее 36 px (кнопки форм — 40 px).
+- Уведомления: кнопка закрытия toast 44×44 с `aria-label`, контейнер `role="status" aria-live="polite"`; фокус не перехватывается, движение отключается при `prefers-reduced-motion`. На мобильных тосты занимают всю ширину с учётом `safe-area-inset-bottom`.

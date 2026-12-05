@@ -46,6 +46,10 @@ export class QueryMock<T> implements PromiseLike<T> {
     return this.record('values', args);
   }
 
+  onConflictDoUpdate(...args: unknown[]): this {
+    return this.record('onConflictDoUpdate', args);
+  }
+
   set(...args: unknown[]): this {
     return this.record('set', args);
   }
@@ -70,6 +74,7 @@ export interface DbMockOptions {
   select?: Array<Resolver<unknown>>;
   insert?: Array<Resolver<unknown>>;
   update?: Array<Resolver<unknown>>;
+  delete?: Array<Resolver<unknown>>;
 }
 
 export interface DbMock {
@@ -79,6 +84,7 @@ export interface DbMock {
     select: jest.Mock;
     insert: jest.Mock;
     update: jest.Mock;
+    delete: jest.Mock;
     execute: jest.Mock;
     transaction: jest.Mock;
   };
@@ -98,6 +104,7 @@ export function createDbMock(options: DbMockOptions = {}): DbMock {
   const nextSelect = queue(options.select);
   const nextInsert = queue(options.insert);
   const nextUpdate = queue(options.update);
+  const nextDelete = queue(options.delete);
 
   const makeQuery = (resolver: Resolver<unknown>): QueryMock<unknown> => {
     const query = new QueryMock(resolver);
@@ -109,6 +116,7 @@ export function createDbMock(options: DbMockOptions = {}): DbMock {
     select: jest.fn(() => makeQuery(nextSelect)),
     insert: jest.fn(() => makeQuery(nextInsert)),
     update: jest.fn(() => makeQuery(nextUpdate)),
+    delete: jest.fn(() => makeQuery(nextDelete)),
     execute: jest.fn(async () => []),
     transaction: jest.fn(async (callback: (tx: unknown) => unknown) => callback(raw)),
   };

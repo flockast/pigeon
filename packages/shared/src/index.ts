@@ -111,3 +111,22 @@ export interface SocketErrorPayload {
 export type SocketAck<T> =
   | ({ ok: true } & T)
   | { ok: false; error: SocketErrorPayload };
+
+/** Web Push: публичный ключ VAPID и подписка браузера. */
+export interface PushPublicKeyDto {
+  publicKey: string;
+}
+
+export interface PushSubscriptionKeys {
+  p256dh: string;
+  auth: string;
+}
+
+export interface PushSubscribePayload {
+  endpoint: string;
+  keys: PushSubscriptionKeys;
+}
+
+export interface PushUnsubscribePayload {
+  endpoint: string;
+}

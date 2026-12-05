@@ -3,6 +3,7 @@ import { computed, shallowRef } from 'vue';
 import { useAuthStore } from '@entities/session';
 import { ChatList, filterChats, useChatsStore } from '@entities/chat';
 import { LogoutButton } from '@features/auth/logout';
+import { NotificationToggle } from '@features/notifications';
 import { useOpenWithUser } from '@features/chat/openWithUser';
 import { useSelectChat } from '@features/chat/selectChat';
 import { ThemeToggle } from '@features/theme';
@@ -39,6 +40,7 @@ async function onSelectUser(username: string): Promise<void> {
         <span class="sidebar-username mono">@{{ auth.user?.username }}</span>
       </div>
       <div class="sidebar-actions">
+        <NotificationToggle />
         <ThemeToggle />
         <LogoutButton />
       </div>

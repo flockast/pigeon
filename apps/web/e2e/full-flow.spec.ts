@@ -1,6 +1,7 @@
 import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
 
-const suffix = Date.now().toString(36).slice(-6);
+// Случайный суффикс исключает коллизии с пользователями от предыдущих прогонов.
+const suffix = crypto.randomUUID().slice(0, 6);
 const alice = `alice_${suffix}`;
 const bob = `bob_${suffix}`;
 const settingsUser = `settings_${suffix}`;

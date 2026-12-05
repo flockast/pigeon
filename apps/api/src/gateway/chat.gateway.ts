@@ -1,4 +1,4 @@
-import { HttpException } from '@nestjs/common';
+import { HttpException, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import {
@@ -22,6 +22,7 @@ import {
 import type { Server, Socket } from 'socket.io';
 import { ChatsService } from '../chats/chats.service';
 import { MessagesService } from '../messages/messages.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import { PresenceService } from '../users/presence.service';
 import { UsersService } from '../users/users.service';
 import { ReadChatDto, SendMessageDto } from './dto/socket.dto';
@@ -37,6 +38,7 @@ type SimpleAck = { ok: true } | { ok: false; error: SocketErrorPayload };
 })
 export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
   @WebSocketServer() server!: Server;
+  private readonly logger = new Logger(ChatGateway.name);
 
   constructor(
     private readonly jwt: JwtService,
@@ -45,6 +47,7 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
     private readonly messages: MessagesService,
     private readonly users: UsersService,
     private readonly presence: PresenceService,
+    private readonly notifications: NotificationsService,
   ) {}
 
   afterInit(server: Server): void {
@@ -150,6 +153,17 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
       }
 
       ack({ ok: true, message });
+      void this.pushToOfflineRecipient(
+        message.chatId,
+        message.id,
+        message.body,
+        userId,
+        typeof client.data.username === 'string' ? client.data.username : '',
+      ).catch((error: unknown) => {
+        this.logger.warn(
+          `Не удалось подготовить push: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      });
     } catch (error) {
       ack({ ok: false, error: this.toSocketError(error) });
     }
@@ -192,6 +206,28 @@ export class ChatGateway implements OnGatewayInit, OnGatewayConnection, OnGatewa
     for (const userId of await this.chats.getParticipantIds(chatId)) {
       this.server.to(`user:${userId}`).emit(event, payload);
     }
+  }
+
+  /** Push нужен только получателю без активного сокета: онлайн-клиент уже получил message:new. */
+  private async pushToOfflineRecipient(
+    chatId: string,
+    messageId: string,
+    body: string,
+    senderId: string,
+    senderName: string,
+  ): Promise<void> {
+    const recipientId = (await this.chats.getParticipantIds(chatId)).find((id) => id !== senderId);
+    if (!recipientId) return;
+
+    const sockets = await this.server.in(`user:${recipientId}`).allSockets();
+    if (sockets.size > 0) return;
+
+    await this.notifications.notify(recipientId, {
+      title: senderName || 'Pigeon',
+      body: body.trim().slice(0, 140),
+      icon: '/favicon.svg',
+      data: { url: `/chat/${chatId}`, chatId, messageId },
+    });
   }
 
   private userIdOf(client: Socket): string | undefined {
